@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Dashboard</title>
+    <style>
+        body { font-family: Segoe UI, Tahoma, sans-serif; background: #f4f7f6; margin:0; padding:0; }
+        .navbar { background:#1e3c72; color:#fff; padding:1rem 2rem; display:flex; justify-content:space-between; align-items:center; }
+        .navbar a { color:#fff; text-decoration:none; background:rgba(255,255,255,0.1); padding:0.5rem 1rem; border-radius:4px; }
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background:#fff; border-radius:8px; padding:1rem; box-shadow:0 2px 10px rgba(0,0,0,0.05); margin-bottom:1rem; }
+        .grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(320px,1fr)); gap:1rem; }
+        h2 { margin:0; }
+        h3 { margin:0 0 0.5rem 0; color:#1e3c72; }
+        .list { margin:0; padding:0; list-style:none; }
+        .list li { padding:0.5rem 0; border-bottom:1px solid #eee; }
+        .badge { padding:0.25rem 0.5rem; border-radius:4px; background:#eee; }
+        .section-title { display:flex; justify-content:space-between; align-items:center; }
+        .inline-form { display:flex; gap:0.5rem; align-items:center; }
+        select, textarea { width:100%; padding:0.5rem; border:1px solid #ddd; border-radius:4px; }
+        button { padding: 0.5rem 1rem; border:none; border-radius:4px; background:#1e3c72; color:#fff; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div>Parent Dashboard</div>
+        <div>
+            <a href="{% url 'dashboard' %}">Back to Dashboard</a>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="card">
+            <h2>{{ parent.name }}</h2>
+            <div style="color:#555;">Phone: {{ parent.phone }} • Email: {{ parent.email }}</div>
+        </div>
+        <div class="grid">
+            {% for item in children_data %}
+            <div class="card">
+                <div class="section-title">
+                    <h3>{{ item.player.name }} ({{ item.player.batch.batch_name|default:"No Batch" }})</h3>
+                    <span class="badge">{{ item.player.development_phase }}</span>
+                </div>
+                <div style="margin-top:0.5rem;">
+                    <strong>Attendance (last 30):</strong>
+                    <ul class="list">
+                        {% for a in item.attendance %}
+                        <li>{{ a.date }} • {% if a.present %}Present{% else %}Absent{% endif %}</li>
+                        {% empty %}
+                        <li>No attendance records.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div style="margin-top:0.5rem;">
+                    <strong>Upcoming Classes:</strong>
+                    <ul class="list">
+                        {% for s in item.upcoming %}
+                        <li>{{ s.date }} • {{ s.batch.timing }} ({{ s.start_time }} - {{ s.end_time }})</li>
+                        {% empty %}
+                        <li>No upcoming sessions.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div style="margin-top:0.5rem;">
+                    <strong>Payments:</strong>
+                    <ul class="list">
+                        {% for p in item.payments %}
+                        <li>Due {{ p.due_date }} • {{ p.amount }} • {{ p.get_status_display }}</li>
+                        {% empty %}
+                        <li>No payment records.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div style="margin-top:0.5rem;">
+                    <strong>Progress Reports:</strong>
+                    <ul class="list">
+                        {% for r in item.reports %}
+                        <li>{{ r.date }} • {{ r.summary }}</li>
+                        {% empty %}
+                        <li>No reports yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div style="margin-top:0.5rem;">
+                    <strong>Coach Feedback:</strong>
+                    <ul class="list">
+                        {% for f in item.feedbacks %}
+                        <li>{{ f.date }} • {{ f.coach.name }}: {{ f.comment }}</li>
+                        {% empty %}
+                        <li>No feedback yet.</li>
+                        {% endfor %}
+                    </ul>
+                    <form method="post" class="inline-form" style="margin-top:0.5rem;">
+                        {% csrf_token %}
+                        <input type="hidden" name="player_id" value="{{ item.player.id }}">
+                        <input type="hidden" name="add_feedback" value="1">
+                        {{ feedback_form.coach }}
+                        {{ feedback_form.comment }}
+                        <button type="submit">Add</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

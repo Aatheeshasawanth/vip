@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playlist Detail</title>
+    <style>
+        body { font-family: Segoe UI, Tahoma, sans-serif; background:#f4f7f6; margin:0; padding:0; }
+        .navbar { background:#1e3c72; color:#fff; padding:1rem 2rem; display:flex; justify-content:space-between; align-items:center; }
+        .navbar a { color:#fff; text-decoration:none; background:rgba(255,255,255,0.1); padding:0.5rem 1rem; border-radius:4px; }
+        .container { max-width:1100px; margin:2rem auto; padding:0 1rem; }
+        .card { background:#fff; border-radius:8px; padding:1rem; box-shadow:0 2px 10px rgba(0,0,0,0.05); margin-bottom:0.75rem; }
+        .list { list-style:none; padding:0; margin:0; }
+        .list li { padding:0.5rem 0; border-bottom:1px solid #eee; display:flex; justify-content:space-between; }
+        .meta { color:#555; font-size:0.9rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div>{{ playlist.name }}</div>
+        <div>
+            <a href="{% url 'playlists' %}">Back to Playlists</a>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="card">
+            <div class="meta">Coach: {{ playlist.coach.name }} • Players: {{ playlist.players.count }}</div>
+        </div>
+        <div class="card">
+            <h3 style="margin:0;">Items</h3>
+            <ul class="list" style="margin-top:0.5rem;">
+                {% for it in items %}
+                <li>
+                    <div><strong>{{ it.order }}.</strong> {{ it.drill.title }} ({{ it.drill.get_category_display }} • {{ it.drill.level }})</div>
+                    <div><a href="{% url 'drill_detail' it.drill.id %}">View</a></div>
+                </li>
+                {% empty %}
+                <li>No items yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

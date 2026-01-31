@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playlists</title>
+    <style>
+        body { font-family: Segoe UI, Tahoma, sans-serif; background:#f4f7f6; margin:0; padding:0; }
+        .navbar { background:#1e3c72; color:#fff; padding:1rem 2rem; display:flex; justify-content:space-between; align-items:center; }
+        .navbar a { color:#fff; text-decoration:none; background:rgba(255,255,255,0.1); padding:0.5rem 1rem; border-radius:4px; }
+        .container { max-width:1100px; margin:2rem auto; padding:0 1rem; }
+        .card { background:#fff; border-radius:8px; padding:1rem; box-shadow:0 2px 10px rgba(0,0,0,0.05); margin-bottom:0.75rem; display:flex; justify-content:space-between; align-items:center; }
+        .meta { color:#555; font-size:0.9rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div>Playlists</div>
+        <div>
+            <a href="{% url 'create_playlist' %}">Create Playlist</a>
+            <a href="{% url 'drills' %}">Drills</a>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+        </div>
+    </nav>
+    <div class="container">
+        {% for p in playlists %}
+        <div class="card">
+            <div>
+                <div><strong>{{ p.name }}</strong></div>
+                <div class="meta">Coach: {{ p.coach.name }} • Players: {{ p.players.count }}</div>
+            </div>
+            <div>
+                <a href="{% url 'playlist_detail' p.id %}">Open</a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="card">No playlists yet.</div>
+        {% endfor %}
+    </div>
+</body>
+</html>

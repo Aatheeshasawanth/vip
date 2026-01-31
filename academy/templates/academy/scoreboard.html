@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scoreboard</title>
+    <style>
+        body { font-family: Segoe UI, Tahoma, sans-serif; background: #0f2027; background: linear-gradient(120deg,#2c5364,#203a43,#0f2027); margin: 0; padding: 0; color: #fff; }
+        .container { max-width: 900px; margin: 2rem auto; padding: 1rem; }
+        .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; }
+        .card { background: rgba(255,255,255,0.08); border-radius: 10px; padding: 1rem; }
+        .teams { display:flex; gap:1rem; }
+        .team { flex:1; }
+        .team h3 { margin:0 0 0.5rem; }
+        .score { display:flex; justify-content:center; align-items:center; gap:2rem; font-size:3rem; font-weight:700; margin: 1rem 0; }
+        .actions { display:flex; justify-content:center; gap:1rem; }
+        button { padding: 0.8rem 1.2rem; border:none; border-radius:6px; background:#1e3c72; color:#fff; font-weight:600; }
+        .status { margin-top:0.5rem; font-size:0.9rem; color:#cfe0ff; }
+        a { color:#cfe0ff; text-decoration:none; }
+        .disabled { opacity:0.6; pointer-events:none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <div>Type: {{ match.get_match_type_display }}</div>
+                <div>Batch: {{ match.batch.batch_name|default:"-" }}</div>
+                <div>Started: {{ match.start_time }}</div>
+            </div>
+            <div><a href="{% url 'matches' %}">Back to Matches</a></div>
+        </div>
+        <div class="card">
+            <div class="teams">
+                <div class="team">
+                    <h3>Team 1</h3>
+                    {% for p in team1 %}
+                    <div>{{ p.player.name }}</div>
+                    {% endfor %}
+                </div>
+                <div class="team">
+                    <h3>Team 2</h3>
+                    {% for p in team2 %}
+                    <div>{{ p.player.name }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="score">
+                <div>{{ match.current_score_team1 }}</div>
+                <div>-</div>
+                <div>{{ match.current_score_team2 }}</div>
+            </div>
+            <form method="post" class="actions">
+                {% csrf_token %}
+                <button name="add_team1" {% if match.status != 'in_progress' %}class="disabled"{% endif %}>+1 Team 1</button>
+                <button name="add_team2" {% if match.status != 'in_progress' %}class="disabled"{% endif %}>+1 Team 2</button>
+                <button name="complete" {% if match.status != 'in_progress' %}class="disabled"{% endif %}>Complete</button>
+            </form>
+            <div class="status">Status: {{ match.get_status_display }}</div>
+            {% if match.sets %}
+            <div style="margin-top:0.5rem;">History:
+                {% for s in match.sets %}
+                <span style="margin-right:0.5rem;">{{ s.0 }}-{{ s.1 }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

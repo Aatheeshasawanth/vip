@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - VIP Badminton Academy</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .navbar {
+            background-color: #1e3c72;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            background-color: rgba(255,255,255,0.1);
+            transition: background 0.3s;
+        }
+
+        .navbar a:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filters form {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            width: 100%;
+        }
+
+        select, button {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: #1e3c72;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #2a5298;
+        }
+
+        .player-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .player-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .player-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            color: #333;
+        }
+
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .badge-u12 { background-color: #e3f2fd; color: #1976d2; }
+        .badge-u19 { background-color: #e8f5e9; color: #388e3c; }
+        .badge-senior { background-color: #fff3e0; color: #f57c00; }
+
+        .card-body {
+            padding: 1rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+
+        .info-label {
+            font-weight: 500;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>VIP Badminton Academy</h1>
+        <div class="nav-links">
+            <span style="margin-right: 15px;">Year: {{ current_year }}</span>
+            <a href="{% url 'settings' %}">Settings</a>
+            <a href="{% url 'matches' %}">Matches</a>
+            <a href="{% url 'drills' %}">Drills</a>
+            <a href="{% url 'add_player' %}">Add Player</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="filters">
+            <form method="get">
+                <select name="category">
+                    <option value="">All Categories</option>
+                    <option value="Under 12" {% if current_category == 'Under 12' %}selected{% endif %}>Under 12</option>
+                    <option value="Under 19" {% if current_category == 'Under 19' %}selected{% endif %}>Under 19</option>
+                </select>
+                
+                <select name="phase">
+                    <option value="">All Phases</option>
+                    {% for phase in phases %}
+                    <option value="{{ phase.0 }}" {% if current_phase == phase.0 %}selected{% endif %}>{{ phase.1 }}</option>
+                    {% endfor %}
+                </select>
+                
+                <button type="submit">Filter</button>
+                {% if current_category or current_phase %}
+                <a href="{% url 'dashboard' %}" style="text-decoration:none; color:#666; padding: 0.5rem;">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="player-grid">
+            {% for player in players %}
+            <div class="player-card">
+                <div class="card-header">
+                    <h3>{{ player.name }}</h3>
+                    <span class="badge {% if player.category == 'Under 12' %}badge-u12{% elif player.category == 'Under 19' %}badge-u19{% else %}badge-senior{% endif %}">
+                        {{ player.category }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <span class="info-label">Age:</span>
+                        <span>{{ player.age }} years</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">DOB:</span>
+                        <span>{{ player.date_of_birth }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Phase:</span>
+                        <span>{{ player.development_phase }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Batch:</span>
+                        <span>{{ player.batch.batch_name|default:"No Batch" }}</span>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <h3>No players found matching the criteria.</h3>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
